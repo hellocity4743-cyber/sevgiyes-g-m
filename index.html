@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mavi Çiçek</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .scene {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100svh;
+      background: radial-gradient(
+        ellipse at 50% 45%,
+        #03121e 0%,
+        #000 65%
+      );
+      isolation: isolate;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    svg {
+      width: min(95vw, 550px);
+      height: 90svh;
+      overflow: visible;
+    }
+
+    .root,
+    .stem {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: draw var(--duration) var(--delay) ease forwards;
+    }
+
+    .root {
+      stroke: #317c99;
+      stroke-width: 2;
+      --duration: 2s;
+      --delay: 0s;
+    }
+
+    .stem {
+      stroke: url(#stemGradient);
+      stroke-width: 7;
+      --duration: 2.5s;
+      --delay: 2s;
+    }
+
+    .leaf {
+      fill: url(#leafGradient);
+      stroke: #3bafbc;
+      stroke-width: 0.7;
+      transform-box: fill-box;
+      transform-origin: var(--origin);
+      transform: scale(0);
+      animation: grow 1.6s var(--delay) ease-out forwards;
+    }
+
+    .bloom {
+      transform-origin: 250px 230px;
+      opacity: 0;
+      animation: openFlower 3s 6s ease-out forwards;
+    }
+
+    .petals {
+      fill: url(#petalGradient);
+      stroke: #67d7ff;
+      stroke-width: 0.7;
+    }
+
+    .halo {
+      opacity: 0;
+      animation: show 3s 6s forwards;
+    }
+
+    .plant {
+      transform-origin: 250px 480px;
+      animation: sway 5s 9s ease-in-out infinite alternate;
+    }
+
+    button {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      padding: 10px 16px;
+      border: 1px solid #19495d;
+      border-radius: 25px;
+      background: #04111ccc;
+      color: #b4e9ff;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: #70d7ff;
+    }
+
+    button:focus-visible {
+      outline: 2px solid #70d7ff;
+      outline-offset: 4px;
+    }
+
+    @keyframes draw {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes grow {
+      to {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes openFlower {
+      from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.02);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes show {
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes sway {
+      from {
+        transform: rotate(-1.5deg);
+      }
+      to {
+        transform: rotate(1.5deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .root,
+      .stem,
+      .leaf,
+      .bloom,
+      .halo,
+      .plant {
+        animation: none;
+      }
+
+      .root,
+      .stem {
+        stroke-dashoffset: 0;
+      }
+
+      .leaf {
+        transform: scale(1);
+      }
+
+      .bloom,
+      .halo {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="scene">
+    <canvas id="particles" aria-hidden="true"></canvas>
+
+    <button id="replay" type="button">
+      Yeniden çiçek aç
+    </button>
+
+    <svg
+      viewBox="0 0 500 700"
+      role="img"
+      aria-labelledby="flowerTitle flowerDescription"
+    >
+      <title id="flowerTitle">Mavi Çiçek</title>
+      <desc id="flowerDescription">
+        Siyah fonda önce kökler, ardından gövde ve yapraklar
+        büyür. Son olarak mavi bir çiçek açar.
+      </desc>
+
+      <defs>
+        <linearGradient
+          id="stemGradient"
+          x1="0%" y1="100%"
+          x2="100%" y2="0%"
+        >
+          <stop offset="0%" stop-color="#123e4c"/>
+          <stop offset="100%" stop-color="#60d9df"/>
+        </linearGradient>
+
+        <linearGradient
+          id="leafGradient"
+          x1="0%" y1="100%"
+          x2="100%" y2="0%"
+        >
+          <stop offset="0%" stop-color="#062a36"/>
+          <stop offset="60%" stop-color="#12687e"/>
+          <stop offset="100%" stop-color="#4ad4d3"/>
+        </linearGradient>
+
+        <radialGradient
+          id="petalGradient"
+          cx="50%" cy="90%" r="90%"
+        >
+          <stop offset="0%" stop-color="#dbfbff"/>
+          <stop offset="25%" stop-color="#55d7ff"/>
+          <stop offset="60%" stop-color="#147deb"/>
+          <stop offset="100%" stop-color="#092353"/>
+        </radialGradient>
+
+        <radialGradient id="haloGradient">
+          <stop
+            offset="0%"
+            stop-color="#148dff"
+            stop-opacity=".28"
+          />
+          <stop
+            offset="100%"
+            stop-color="#148dff"
+            stop-opacity="0"
+          />
+        </radialGradient>
+
+        <radialGradient id="centerGradient">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="50%" stop-color="#b2f5ff"/>
+          <stop offset="100%" stop-color="#159cff"/>
+        </radialGradient>
+
+        <filter
+          id="glow"
+          x="-100%" y="-100%"
+          width="300%" height="300%"
+        >
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+
+        <path
+          id="petal"
+          d="
+            M250 230
+            C218 215 208 178 225 152
+            C234 138 249 128 258 141
+            C284 169 282 210 250 230
+            Z
+          "
+        />
+      </defs>
+
+      <!-- Önce kökler büyür -->
+      <g aria-hidden="true">
+        <g filter="url(#glow)">
+          <path
+            class="root"
+            pathLength="1"
+            d="M250 480 Q231 516 209 538 T166 588"
+          />
+
+          <path
+            class="root"
+            pathLength="1"
+            style="--delay: .2s"
+            d="M250 480 Q271 508 293 536 T333 590"
+          />
+
+          <path
+            class="root"
+            pathLength="1"
+            style="--delay: .35s"
+            d="M250 480 Q247 535 246 572 T258 628"
+          />
+
+          <path
+            class="root"
+            pathLength="1"
+            style="--delay: .7s"
+            d="
+              M222 525 Q192 526 177 549 L148 563
+              M203 546 L208 575
+              M280 518 Q310 518 338 545
+              M306 554 L299 581
+              M246 559 Q223 583 217 609
+              M251 599 L279 619
+            "
+          />
+        </g>
+
+        <g class="plant">
+          <!-- Sonra gövde -->
+          <path
+            class="stem"
+            pathLength="1"
+            d="
+              M250 480
+              C238 432 264 398 252 352
+              C242 312 251 270 250 230
+            "
+          />
+
+          <!-- Sonra yapraklar -->
+          <path
+            class="leaf"
+            style="--origin: 100% 100%; --delay: 4.2s"
+            d="
+              M249 410
+              C210 414 164 386 150 343
+              C195 343 238 367 249 410 Z
+            "
+          />
+
+          <path
+            class="leaf"
+            style="--origin: 0% 100%; --delay: 4.7s"
+            d="
+              M254 366
+              C294 372 334 339 349 297
+              C300 302 266 326 254 366 Z
+            "
+          />
+
+          <path
+            class="leaf"
+            style="--origin: 100% 100%; --delay: 5.2s"
+            d="
+              M248 321
+              C216 324 187 298 181 270
+              C214 273 239 292 248 321 Z
+            "
+          />
+
+          <!-- Mavi ışık -->
+          <circle
+            class="halo"
+            cx="250"
+            cy="230"
+            r="140"
+            fill="url(#haloGradient)"
+          />
+
+          <!-- En son çiçek açar -->
+          <g class="bloom">
+            <g class="petals">
+              <use href="#petal"/>
+              <use href="#petal" transform="rotate(51.43 250 230)"/>
+              <use href="#petal" transform="rotate(102.86 250 230)"/>
+              <use href="#petal" transform="rotate(154.29 250 230)"/>
+              <use href="#petal" transform="rotate(205.72 250 230)"/>
+              <use href="#petal" transform="rotate(257.15 250 230)"/>
+              <use href="#petal" transform="rotate(308.58 250 230)"/>
+            </g>
+
+            <g
+              class="petals"
+              transform="
+                translate(250 230)
+                scale(.68)
+                rotate(25)
+                translate(-250 -230)
+              "
+            >
+              <use href="#petal"/>
+              <use href="#petal" transform="rotate(72 250 230)"/>
+              <use href="#petal" transform="rotate(144 250 230)"/>
+              <use href="#petal" transform="rotate(216 250 230)"/>
+              <use href="#petal" transform="rotate(288 250 230)"/>
+            </g>
+
+            <circle
+              cx="250"
+              cy="230"
+              r="14"
+              fill="url(#centerGradient)"
+              filter="url(#glow)"
+            />
+
+            <g fill="#e8fcff">
+              <circle cx="243" cy="226" r="2"/>
+              <circle cx="253" cy="223" r="1.5"/>
+              <circle cx="258" cy="234" r="2"/>
+              <circle cx="247" cy="238" r="1.5"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("particles");
+    const context = canvas.getContext("2d");
+    const reducedMotion = matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+
+    let width;
+    let height;
+    let particles = [];
+    let frame;
+    let lastTime = 0;
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const count = Math.min(
+        100,
+        Math.max(35, Math.floor(width / 14))
+      );
+
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: Math.random() * 1.8 + 0.4,
+        speed: Math.random() * 24 + 10,
+        opacity: Math.random() * 0.5 + 0.1,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      draw(0, 0);
+    }
+
+    function draw(time, delta) {
+      context.clearRect(0, 0, width, height);
+
+      for (const particle of particles) {
+        particle.y += particle.speed * delta;
+        particle.x +=
+          Math.sin(time * 0.0004 + particle.phase) * delta * 8;
+
+        if (particle.y > height + 8) {
+          particle.y = -8;
+          particle.x = Math.random() * width;
+        }
+
+        if (particle.x < -8) particle.x = width + 8;
+        if (particle.x > width + 8) particle.x = -8;
+
+        context.beginPath();
+        context.shadowBlur = 10;
+        context.shadowColor = "#258fff";
+        context.fillStyle =
+          `rgba(95, 190, 255, ${particle.opacity})`;
+
+        context.arc(
+          particle.x,
+          particle.y,
+          particle.radius,
+          0,
+          Math.PI * 2
+        );
+
+        context.fill();
+      }
+    }
+
+    function animate(time) {
+      const delta = lastTime
+        ? Math.min((time - lastTime) / 1000, 0.05)
+        : 0;
+
+      lastTime = time;
+      draw(time, delta);
+
+      if (!reducedMotion.matches) {
+        frame = requestAnimationFrame(animate);
+      }
+    }
+
+    function start() {
+      cancelAnimationFrame(frame);
+      lastTime = 0;
+      frame = requestAnimationFrame(animate);
+    }
+
+    document.getElementById("replay").addEventListener(
+      "click",
+      () => {
+        document.querySelector("svg")
+          .getAnimations({ subtree: true })
+          .forEach(animation => {
+            animation.currentTime = 0;
+          });
+      }
+    );
+
+    window.addEventListener("resize", resize);
+    reducedMotion.addEventListener("change", start);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        cancelAnimationFrame(frame);
+      } else {
+        start();
+      }
+    });
+
+    resize();
+    start();
+  </script>
+</body>
+</html>
